@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BelanjaYuk — Toko Online</title>
+  <style>
+    :root{--primary:#2563eb;--ink:#172033;--muted:#64748b;--bg:#f5f7fb;--white:#fff}
+    *{box-sizing:border-box} body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink)}
+    header{background:#fff;position:sticky;top:0;z-index:5;box-shadow:0 2px 12px #17203312}
+    .nav{max-width:1120px;margin:auto;padding:16px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .logo{font-size:24px;font-weight:800;color:var(--primary)} .logo span{color:#f59e0b}
+    .cart,.nav-btn{border:0;background:var(--primary);color:white;padding:11px 16px;border-radius:12px;font-weight:700;cursor:pointer}
+    .nav-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .nav-btn.secondary{background:#eaf0ff;color:var(--primary)}
+    .admin-wrap{display:none;background:#fff;border:1px solid #dbe2ea;border-radius:16px;padding:18px;margin:18px 0}
+    .admin-wrap.show{display:block}.admin-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+    .admin-form input,.admin-form select{width:100%;min-width:0}.admin-form button{grid-column:1/-1}
+    .admin-product{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid #e2e8f0}
+    .small-btn{border:0;border-radius:7px;padding:7px 10px;cursor:pointer;background:#fee2e2;color:#991b1b}
+    .primary-btn{border:0;border-radius:9px;padding:11px 14px;background:var(--primary);color:white;font-weight:700;cursor:pointer}
+    .auth-note{font-size:13px;color:var(--muted);line-height:1.5}\n    .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}\n    .stat{background:#eff6ff;border-radius:12px;padding:14px}.stat small{display:block;color:#64748b}.stat strong{display:block;font-size:20px;margin-top:6px;color:#1d4ed8}\n    .sale-row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-top:1px solid #e2e8f0;font-size:14px}\n    .status{font-size:12px;padding:4px 8px;border-radius:20px;background:#fef3c7;color:#92400e}.status.done{background:#dcfce7;color:#166534}
+    @media(max-width:520px){.nav-actions{justify-content:flex-end}.nav-btn,.cart{padding:9px 10px;font-size:12px}.admin-form{grid-template-columns:1fr}}
+    .hero{max-width:1120px;margin:28px auto 20px;padding:38px 28px;border-radius:22px;background:linear-gradient(120deg,#dbeafe,#eff6ff 55%,#fef3c7);display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .hero h1{font-size:clamp(28px,5vw,46px);margin:0 0 12px}.hero p{color:#475569;max-width:520px;line-height:1.6}.hero .tag{display:inline-block;background:#fff;padding:7px 12px;border-radius:30px;color:var(--primary);font-weight:700;font-size:13px}
+    .hero-art{font-size:90px}
+    main{max-width:1120px;margin:0 auto;padding:10px 22px 60px}
+    .tools{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;margin:22px 0}
+    input,select{border:1px solid #dbe2ea;background:#fff;padding:12px 14px;border-radius:10px;font-size:15px}
+    input{flex:1;min-width:200px}select{min-width:150px}
+    h2{font-size:24px;margin:22px 0 16px}
+    .products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+    .card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 5px 18px #1720330c;display:flex;flex-direction:column}
+    .photo{height:175px;display:block;width:100%;object-fit:cover;background:linear-gradient(135deg,#eff6ff,#f8fafc)}
+    .info{padding:15px;display:flex;flex-direction:column;flex:1}.info h3{margin:0 0 7px;font-size:16px}.desc{font-size:13px;color:var(--muted);margin:0 0 14px;line-height:1.4}
+    .price{font-size:18px;font-weight:800;color:var(--primary);margin-top:auto;margin-bottom:12px}
+    .add{border:0;background:var(--ink);color:white;padding:10px;border-radius:9px;font-weight:700;cursor:pointer}.add:hover,.cart:hover{opacity:.9}
+    .empty{grid-column:1/-1;text-align:center;padding:40px;color:var(--muted);background:#fff;border-radius:14px}
+    footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
+    .modal{display:none;position:fixed;inset:0;background:#0f172a88;z-index:10;align-items:center;justify-content:center;padding:18px}
+    .modal.show{display:flex}.panel{background:#fff;border-radius:18px;padding:22px;width:min(480px,100%);max-height:85vh;overflow:auto}
+    .panel-head{display:flex;justify-content:space-between;align-items:center}.close{border:0;background:#e2e8f0;border-radius:8px;padding:7px 10px;cursor:pointer}
+    .cart-line{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #e2e8f0}.cart-line small{display:block;color:var(--muted);margin-top:4px}
+    .qty button{border:0;background:#e2e8f0;border-radius:6px;padding:4px 8px;cursor:pointer}
+    .total{font-weight:800;font-size:20px;display:flex;justify-content:space-between;margin:18px 0}
+    .checkout{width:100%;border:0;background:#16a34a;color:white;padding:13px;border-radius:10px;font-weight:800;cursor:pointer}
+    @media(max-width:850px){.products{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-art{font-size:65px}}
+    @media(max-width:520px){.products{grid-template-columns:1fr 1fr;gap:10px}.photo{height:125px;font-size:48px}.info{padding:11px}.info h3{font-size:14px}.price{font-size:16px}.hero{margin:16px 12px;padding:25px 18px}.hero-art{display:none}main{padding-left:12px;padding-right:12px}.nav{padding:13px 14px}}
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<header><div class="nav"><div class="logo">Belanja<span>Yuk.</span></div><div class="nav-actions"><button class="nav-btn secondary" id="loginBtn" onclick="openLogin()">Login</button><button class="nav-btn secondary" id="logoutBtn" style="display:none" onclick="logout()">Keluar</button><button class="nav-btn" id="adminBtn" style="display:none" onclick="toggleAdmin()">Admin</button><button class="cart" onclick="openCart()">🛒 Keranjang (<b id="count">0</b>)</button></div></div></header>
+<section class="hero">
+  <div><span class="tag">TOKO ONLINE PILIHAN</span><h1>Belanja mudah,<br>harga bersahabat.</h1><p>Temukan produk favoritmu dengan mudah. Pilih barang, masukkan ke keranjang, lalu lanjutkan pemesanan.</p></div>
+  <div class="hero-art">🛍️</div>
+</section>
+<main>
+  <div id="backendNotice" class="auth-note" style="background:#fff7ed;border:1px solid #fed7aa;padding:12px;border-radius:10px;margin:12px 0">Supabase belum dikonfigurasi. Isi SUPABASE_URL dan SUPABASE_ANON_KEY pada bagian konfigurasi di bawah.</div>
+  <section class="admin-wrap" id="adminPanel">
+    <h2 style="margin-top:0">Panel Admin</h2><h3>Ringkasan penjualan</h3><div class="stats"><div class="stat"><small>Total pesanan</small><strong id="salesOrders">0</strong></div><div class="stat"><small>Pesanan selesai</small><strong id="salesDone">0</strong></div><div class="stat"><small>Omzet selesai</small><strong id="salesRevenue">Rp0</strong></div></div><div id="salesList"></div><hr style="border:0;border-top:1px solid #e2e8f0;margin:20px 0">
+    <p class="auth-note">Kelola produk toko. Perubahan disimpan di browser ini.</p>
+    <form class="admin-form" onsubmit="saveProduct(event)">
+      <input id="pName" placeholder="Nama produk" required>
+      <input id="pPrice" type="number" min="1" placeholder="Harga (angka)" required>
+      <select id="pCategory"><option>Elektronik</option><option>Fashion</option><option>Aksesori</option></select>
+      <input id="pEmoji" placeholder="Emoji produk, contoh 📦" maxlength="8" value="📦">
+      <input id="pDesc" placeholder="Deskripsi produk" required><input id="pImage" type="url" placeholder="URL foto produk (opsional)">
+      <button class="primary-btn" type="submit">Tambah produk</button>
+    </form>
+    <h3>Daftar produk</h3>
+    <div id="adminProducts"></div>
+  </section>
+  <h2>Produk pilihan</h2>
+  <div class="tools">
+    <input id="search" type="search" placeholder="Cari nama produk..." oninput="renderProducts()">
+    <select id="category" onchange="renderProducts()"><option value="Semua">Semua kategori</option><option>Elektronik</option><option>Fashion</option><option>Aksesori</option></select>
+  </div>
+  <div class="products" id="products"></div>
+</main>
+<footer>© 2026 BelanjaYuk. Website toko online demo.</footer>
+<div class="modal" id="loginModal" onclick="if(event.target===this)closeLogin()">
+  <div class="panel">
+    <div class="panel-head"><h2 style="margin:0">Login akun</h2><button class="close" onclick="closeLogin()">✕</button></div>
+    <form onsubmit="login(event)" style="display:grid;gap:10px;margin-top:18px">
+      <input id="username" type="email" placeholder="Email" autocomplete="username" required>
+      <input id="password" type="password" placeholder="Kata sandi" autocomplete="current-password" required>
+      <button class="primary-btn" type="submit">Login</button>
+    </form>
+    <p class="auth-note">Admin login menggunakan email dan password yang telah dibuat di Supabase. Role admin diatur melalui SQL.</p>
+    <p class="auth-note">Pelanggan dapat membuat akun menggunakan email melalui tombol daftar.</p>
+    <button class="nav-btn secondary" style="width:100%" onclick="showRegister()">Daftar akun pelanggan</button>
+    <form id="registerForm" onsubmit="register(event)" style="display:none;gap:10px;margin-top:12px">
+      <input id="newUser" type="email" placeholder="Email akun" required>
+      <input id="newPass" type="password" minlength="6" placeholder="Buat kata sandi (min. 6 karakter)" required>
+      <button class="primary-btn" type="submit">Buat akun</button>
+    </form>
+    <p class="auth-note" id="authMessage"></p>
+  </div>
+</div>
+<div class="modal" id="modal" onclick="if(event.target===this)closeCart()">
+  <div class="panel">
+    <div class="panel-head"><h2 style="margin:0">Keranjang belanja</h2><button class="close" onclick="closeCart()">✕</button></div>
+    <div id="cartItems"></div><div class="total"><span>Total</span><span id="total">Rp0</span></div>
+    <button class="checkout" onclick="checkout()">Lanjutkan pemesanan via WhatsApp</button>
+    <p style="font-size:12px;color:#64748b">Demo: ganti nomor WhatsApp toko pada kode sebelum digunakan.</p>
+  </div>
+</div>
+<script>
+const defaultProducts=[
+ {id:1,name:"Headphone Wireless",image:"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=700&auto=format&fit=crop",category:"Elektronik",price:185000,emoji:"🎧",desc:"Nyaman digunakan untuk musik dan belajar."},
+ {id:2,name:"Jam Tangan Casual",image:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=700&auto=format&fit=crop",category:"Aksesori",price:125000,emoji:"⌚",desc:"Desain simpel untuk kegiatan sehari-hari."},
+ {id:3,name:"Sepatu Sneakers",image:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=700&auto=format&fit=crop",category:"Fashion",price:275000,emoji:"👟",desc:"Cocok untuk jalan-jalan dan aktivitas santai."},
+ {id:4,name:"Tas Ransel",image:"https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=700&auto=format&fit=crop",category:"Fashion",price:160000,emoji:"🎒",desc:"Praktis untuk sekolah maupun bepergian."},
+ {id:5,name:"Speaker Bluetooth",image:"https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=700&auto=format&fit=crop",category:"Elektronik",price:210000,emoji:"🔊",desc:"Temani waktu santai dengan musik favorit."},
+ {id:6,name:"Kacamata Stylish",image:"https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=700&auto=format&fit=crop",category:"Aksesori",price:85000,emoji:"🕶️",desc:"Aksesori simpel dengan tampilan modern."},
+ {id:7,name:"Kaos Basic",image:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=700&auto=format&fit=crop",category:"Fashion",price:75000,emoji:"👕",desc:"Kaos nyaman untuk dipakai sehari-hari."},
+ {id:8,name:"Power Bank",image:"https://images.unsplash.com/photo-1609592806596-b43bada2f1a3?w=700&auto=format&fit=crop",category:"Elektronik",price:145000,emoji:"🔋",desc:"Teman praktis untuk mengisi daya perangkat."}
+];
+let products=JSON.parse(localStorage.getItem("belanjayuk_products")||"null")||defaultProducts;
+let currentUser=null;
+let cart={};
+const rupiah=n=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(n);
+function renderProducts(){
+ const q=document.getElementById("search").value.toLowerCase(),cat=document.getElementById("category").value;
+ const shown=products.filter(p=>(cat==="Semua"||p.category===cat)&&p.name.toLowerCase().includes(q));
+ document.getElementById("products").innerHTML=shown.length?shown.map(p=>`<article class="card"><img class="photo" src="${p.image||'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=700&auto=format&fit=crop'}" alt="${p.name}" loading="lazy"><div class="info"><h3>${p.name}</h3><p class="desc">${p.desc}</p><div class="price">${rupiah(p.price)}</div><button class="add" onclick="addToCart(${p.id})">+ Tambah ke keranjang</button></div></article>`).join(""):'<div class="empty">Produk tidak ditemukan.</div>';
+}
+function addToCart(id){cart[id]=(cart[id]||0)+1;updateCount()}
+function updateCount(){document.getElementById("count").textContent=Object.values(cart).reduce((a,b)=>a+b,0)}
+function openCart(){renderCart();document.getElementById("modal").classList.add("show")}
+function closeCart(){document.getElementById("modal").classList.remove("show")}
+function changeQty(id,delta){cart[id]=(cart[id]||0)+delta;if(cart[id]<=0)delete cart[id];updateCount();renderCart()}
+function renderCart(){
+ const entries=Object.entries(cart),el=document.getElementById("cartItems");
+ el.innerHTML=entries.length?entries.map(([id,qty])=>{const p=products.find(x=>x.id==id);return `<div class="cart-line"><div><b>${p.name}</b><small>${rupiah(p.price)} × ${qty}</small></div><div class="qty"><button onclick="changeQty(${id},-1)">−</button> ${qty} <button onclick="changeQty(${id},1)">+</button></div></div>`}).join(""):'<p style="color:#64748b">Keranjang masih kosong.</p>';
+ document.getElementById("total").textContent=rupiah(entries.reduce((sum,[id,qty])=>sum+products.find(p=>p.id==id).price*qty,0));
+}
+function checkout(){
+ if(!Object.keys(cart).length){alert("Keranjang masih kosong.");return}
+ const lines=Object.entries(cart).map(([id,qty])=>{const p=products.find(x=>x.id==id);return `- ${p.name} x${qty} = ${rupiah(p.price*qty)}`});
+ const total=Object.entries(cart).reduce((s,[id,q])=>s+products.find(p=>p.id==id).price*q,0);
+ const message=encodeURIComponent("Halo, saya ingin memesan:\n"+lines.join("\n")+"\nTotal: "+rupiah(total));
+ const orders=JSON.parse(localStorage.getItem("belanjayuk_orders")||"[]");
+ orders.unshift({id:Date.now(),date:new Date().toLocaleString("id-ID"),items:lines,total:total,status:"Menunggu"});
+ localStorage.setItem("belanjayuk_orders",JSON.stringify(orders));
+ const nomor="6281234567890"; // Ganti dengan nomor WhatsApp toko
+ window.open("https://wa.me/"+nomor+"?text="+message,"_blank");
+}
+function openLogin(){document.getElementById("loginModal").classList.add("show");document.getElementById("authMessage").textContent=""}
+function closeLogin(){document.getElementById("loginModal").classList.remove("show")}
+function showRegister(){document.getElementById("registerForm").style.display="grid"}
+function getUsers(){return JSON.parse(localStorage.getItem("belanjayuk_users")||"{}")}
+function register(e){
+ e.preventDefault();
+ const u=document.getElementById("newUser").value.trim(),p=document.getElementById("newPass").value;
+ const users=getUsers();
+ if(u.toLowerCase()==="admin"||users[u]){document.getElementById("authMessage").textContent="Nama pengguna sudah digunakan.";return}
+ users[u]=p;localStorage.setItem("belanjayuk_users",JSON.stringify(users));
+ document.getElementById("authMessage").textContent="Akun berhasil dibuat. Silakan login.";
+ document.getElementById("username").value=u;document.getElementById("password").value="";
+}
+function login(e){
+ e.preventDefault();
+ const u=document.getElementById("username").value.trim(),p=document.getElementById("password").value;
+ const users=getUsers();
+ if(u==="admin"&&p==="admin123"){currentUser={name:"Admin",role:"admin"}}
+ else if(users[u]===p){currentUser={name:u,role:"customer"}}
+ else{document.getElementById("authMessage").textContent="Nama pengguna atau kata sandi salah.";return}
+ closeLogin();updateAuthUI();
+ alert("Berhasil login sebagai "+currentUser.name);
+}
+function logout(){currentUser=null;document.getElementById("adminPanel").classList.remove("show");updateAuthUI()}
+function updateAuthUI(){
+ document.getElementById("loginBtn").style.display=currentUser?"none":"inline-block";
+ document.getElementById("logoutBtn").style.display=currentUser?"inline-block":"none";
+ document.getElementById("adminBtn").style.display=currentUser&&currentUser.role==="admin"?"inline-block":"none";
+}
+function toggleAdmin(){
+ if(!currentUser||currentUser.role!=="admin"){alert("Hanya admin yang dapat membuka panel ini.");return}
+ document.getElementById("adminPanel").classList.toggle("show");renderAdminProducts();renderSales();
+}
+function saveProduct(e){
+ e.preventDefault();
+ if(!currentUser||currentUser.role!=="admin")return;
+ const item={id:Date.now(),name:document.getElementById("pName").value.trim(),price:Number(document.getElementById("pPrice").value),category:document.getElementById("pCategory").value,emoji:document.getElementById("pEmoji").value||"📦",image:document.getElementById("pImage").value.trim(),desc:document.getElementById("pDesc").value.trim()};
+ products.push(item);persistProducts();e.target.reset();document.getElementById("pEmoji").value="📦";renderProducts();renderAdminProducts();
+}
+function deleteProduct(id){
+ if(!currentUser||currentUser.role!=="admin")return;
+ if(!confirm("Hapus produk ini?"))return;
+ products=products.filter(p=>p.id!==id);delete cart[id];persistProducts();updateCount();renderProducts();renderAdminProducts();
+}
+function persistProducts(){localStorage.setItem("belanjayuk_products",JSON.stringify(products))}
+function renderSales(){
+ const orders=JSON.parse(localStorage.getItem("belanjayuk_orders")||"[]");
+ const done=orders.filter(o=>o.status==="Selesai");
+ document.getElementById("salesOrders").textContent=orders.length;
+ document.getElementById("salesDone").textContent=done.length;
+ document.getElementById("salesRevenue").textContent=rupiah(done.reduce((sum,o)=>sum+o.total,0));
+ document.getElementById("salesList").innerHTML="<h3>Daftar pesanan</h3>"+(orders.length?orders.map(o=>`<div class="sale-row"><div><b>Pesanan #${String(o.id).slice(-6)}</b><br><small>${o.date} · ${o.items.join("; ")}</small><br><b>${rupiah(o.total)}</b> <span class="status ${o.status==="Selesai"?"done":""}">${o.status}</span></div>${o.status!=="Selesai"?`<button class="primary-btn" onclick="completeOrder(${o.id})">Tandai selesai</button>`:""}</div>`).join(""):'<p class="auth-note">Belum ada pesanan.</p>');
+}
+function completeOrder(id){
+ if(!currentUser||currentUser.role!=="admin")return;
+ const orders=JSON.parse(localStorage.getItem("belanjayuk_orders")||"[]");
+ const order=orders.find(o=>o.id===id);if(order)order.status="Selesai";
+ localStorage.setItem("belanjayuk_orders",JSON.stringify(orders));renderSales();
+}
+function renderAdminProducts(){
+ const el=document.getElementById("adminProducts");
+ el.innerHTML=products.map(p=>`<div class="admin-product"><span>${p.emoji} <b>${p.name}</b> — ${rupiah(p.price)}</span><button class="small-btn" onclick="deleteProduct(${p.id})">Hapus</button></div>`).join("");
+}
+renderProducts();updateAuthUI();
+</script>
+
+<script>
+/* ==========================================================
+   KONFIGURASI SUPABASE
+   Ganti dua nilai di bawah dengan Project URL dan anon/public key
+   dari Supabase > Project Settings > API.
+   JANGAN masukkan service_role key ke file HTML.
+   ========================================================== */
+const SUPABASE_URL = "https://yvowhwspghrvhgtopxli.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_frc3ZIsOLUo2XEDrdJQoJQ_5sGwLct_";
+const sbReady = SUPABASE_URL.startsWith("https://") &&
+                !SUPABASE_URL.includes("PASTE_") &&
+                !SUPABASE_ANON_KEY.includes("PASTE_");
+const sb = sbReady ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+(function(){
+  const notice = document.getElementById("backendNotice");
+  if (!sbReady) {
+    notice.textContent = "Supabase belum aktif. Masukkan Project URL dan anon/public key pada konfigurasi di bagian bawah file HTML.";
+    return;
+  }
+  notice.textContent = "Menghubungkan ke database Supabase...";
+  notice.style.background = "#eff6ff";
+  notice.style.borderColor = "#bfdbfe";
+
+  function showError(err) {
+    console.error(err);
+    alert(err?.message || "Terjadi kesalahan saat menghubungkan ke Supabase.");
+  }
+  function mapProduct(row) {
+    return {id:row.id,name:row.name,category:row.category,price:Number(row.price),
+      emoji:row.emoji || "📦",image:row.image_url || "",desc:row.description || ""};
+  }
+  async function loadProducts() {
+    const {data,error}=await sb.from("products").select("*").eq("active",true).order("created_at",{ascending:false});
+    if(error) throw error;
+    products=(data||[]).map(mapProduct);
+    renderProducts();
+    if(currentUser?.role==="admin") renderAdminProducts();
+  }
+  async function loadSession() {
+    const {data:{session},error}=await sb.auth.getSession();
+    if(error) throw error;
+    if(session) await applyUser(session.user);
+    else {currentUser=null;updateAuthUI();}
+  }
+  async function applyUser(user) {
+    const {data:profile,error}=await sb.from("profiles").select("display_name,role").eq("id",user.id).single();
+    if(error) throw error;
+    currentUser={id:user.id,name:profile?.display_name || user.email,role:profile?.role || "customer",email:user.email};
+    updateAuthUI();
+  }
+  window.openLogin=function(){document.getElementById("loginModal").classList.add("show");document.getElementById("authMessage").textContent="";};
+  window.closeLogin=function(){document.getElementById("loginModal").classList.remove("show");};
+  window.showRegister=function(){document.getElementById("registerForm").style.display="grid";};
+  window.register=async function(e){
+    e.preventDefault();
+    if(!sb){alert("Isi konfigurasi Supabase terlebih dahulu.");return;}
+    const email=document.getElementById("newUser").value.trim();
+    const password=document.getElementById("newPass").value;
+    const {error}=await sb.auth.signUp({email,password,options:{data:{display_name:email.split("@")[0]}}});
+    if(error){document.getElementById("authMessage").textContent=error.message;return;}
+    document.getElementById("authMessage").textContent="Pendaftaran berhasil. Periksa email untuk verifikasi jika diminta, lalu login.";
+    document.getElementById("username").value=email;
+  };
+  window.login=async function(e){
+    e.preventDefault();
+    if(!sb){alert("Isi konfigurasi Supabase terlebih dahulu.");return;}
+    const email=document.getElementById("username").value.trim();
+    const password=document.getElementById("password").value;
+    const {data,error}=await sb.auth.signInWithPassword({email,password});
+    if(error){document.getElementById("authMessage").textContent=error.message;return;}
+    try {await applyUser(data.user);closeLogin();if(currentUser.role==="admin"){await loadProducts();}alert("Berhasil login.");}
+    catch(err){showError(err);}
+  };
+  window.logout=async function(){
+    const {error}=await sb.auth.signOut();
+    if(error){showError(error);return;}
+    currentUser=null;document.getElementById("adminPanel").classList.remove("show");updateAuthUI();
+  };
+  window.toggleAdmin=async function(){
+    if(!currentUser || currentUser.role!=="admin"){alert("Akun ini bukan admin.");return;}
+    const panel=document.getElementById("adminPanel");
+    panel.classList.toggle("show");
+    if(panel.classList.contains("show")) {
+      try {await loadProducts();await renderSalesFromDB();renderAdminProducts();}
+      catch(err){showError(err);}
+    }
+  };
+  window.saveProduct=async function(e){
+    e.preventDefault();
+    if(currentUser?.role!=="admin"){alert("Akses admin diperlukan.");return;}
+    const row={
+      name:document.getElementById("pName").value.trim(),
+      price:Number(document.getElementById("pPrice").value),
+      category:document.getElementById("pCategory").value,
+      emoji:document.getElementById("pEmoji").value || "📦",
+      image_url:document.getElementById("pImage").value.trim() || null,
+      description:document.getElementById("pDesc").value.trim(),
+      active:true
+    };
+    const {error}=await sb.from("products").insert(row);
+    if(error){showError(error);return;}
+    e.target.reset();document.getElementById("pEmoji").value="📦";
+    await loadProducts();renderAdminProducts();
+  };
+  window.deleteProduct=async function(id){
+    if(currentUser?.role!=="admin")return;
+    if(!confirm("Nonaktifkan produk ini?"))return;
+    const {error}=await sb.from("products").update({active:false}).eq("id",id);
+    if(error){showError(error);return;}
+    await loadProducts();renderAdminProducts();
+  };
+  async function renderSalesFromDB(){
+    const {data:orders,error}=await sb.from("orders").select("id,total_amount,status,created_at,order_items(name,price,quantity)").order("created_at",{ascending:false});
+    if(error) throw error;
+    const list=orders||[],done=list.filter(o=>o.status==="completed");
+    document.getElementById("salesOrders").textContent=list.length;
+    document.getElementById("salesDone").textContent=done.length;
+    document.getElementById("salesRevenue").textContent=rupiah(done.reduce((n,o)=>n+Number(o.total_amount),0));
+    document.getElementById("salesList").innerHTML="<h3>Daftar pesanan</h3>"+(list.length?list.map(o=>{
+      const items=(o.order_items||[]).map(i=>`${i.name} x${i.quantity}`).join(", ");
+      const status=o.status==="completed"?"Selesai":"Menunggu";
+      return `<div class="sale-row"><div><b>Pesanan #${String(o.id).slice(0,8)}</b><br><small>${new Date(o.created_at).toLocaleString("id-ID")} · ${items}</small><br><b>${rupiah(o.total_amount)}</b> <span class="status ${o.status==="completed"?"done":""}">${status}</span></div>${o.status!=="completed"?`<button class="primary-btn" onclick="completeOrder('${o.id}')">Tandai selesai</button>`:""}</div>`;
+    }).join(""):'<p class="auth-note">Belum ada pesanan.</p>');
+  }
+  window.completeOrder=async function(id){
+    if(currentUser?.role!=="admin")return;
+    const {error}=await sb.from("orders").update({status:"completed"}).eq("id",id);
+    if(error){showError(error);return;}
+    await renderSalesFromDB();
+  };
+  window.checkout=async function(){
+    if(!Object.keys(cart).length){alert("Keranjang masih kosong.");return;}
+    if(!currentUser){alert("Silakan login terlebih dahulu sebelum memesan.");openLogin();return;}
+    const items=Object.entries(cart).map(([id,qty])=>{
+      const p=products.find(x=>String(x.id)===String(id));
+      return p?{product_id:p.id,name:p.name,price:p.price,quantity:qty}:null;
+    }).filter(Boolean);
+    if(!items.length){alert("Produk keranjang tidak ditemukan. Muat ulang halaman.");return;}
+    const total=items.reduce((sum,i)=>sum+i.price*i.quantity,0);
+    const {data:order,error}=await sb.from("orders").insert({
+      user_id:currentUser.id,total_amount:total,status:"pending"
+    }).select().single();
+    if(error){showError(error);return;}
+    const rows=items.map(i=>({...i,order_id:order.id}));
+    const {error:itemError}=await sb.from("order_items").insert(rows);
+    if(itemError){showError(itemError);return;}
+    const message=encodeURIComponent("Halo, saya ingin memesan:\n"+
+      items.map(i=>`- ${i.name} x${i.quantity} = ${rupiah(i.price*i.quantity)}`).join("\n")+
+      "\nTotal: "+rupiah(total));
+    cart={};updateCount();closeCart();
+    window.open("https://wa.me/6281234567890?text="+message,"_blank");
+    alert("Pesanan tersimpan di database. Silakan lanjutkan konfirmasi melalui WhatsApp.");
+  };
+  sb.auth.onAuthStateChange(async (_event,session)=>{
+    try {
+      if(session) await applyUser(session.user);
+      else {currentUser=null;updateAuthUI();}
+    } catch(err){console.error(err);}
+  });
+  (async()=>{
+    try {
+      await loadSession();
+      await loadProducts();
+      notice.textContent="Terhubung ke Supabase. Produk dan transaksi menggunakan database online.";
+      notice.style.background="#f0fdf4";notice.style.borderColor="#bbf7d0";
+    } catch(err){showError(err);notice.textContent="Gagal terhubung. Periksa konfigurasi dan SQL Supabase.";}
+  })();
+})();
+</script>
+
+</body>
+</html>
